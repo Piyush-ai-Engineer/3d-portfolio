@@ -1,0 +1,146 @@
+import React, { useRef, useState, useEffect } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { GlobalAvatarCamera } from './GlobalAvatarCamera';
+import { GlobalAvatar3D } from './GlobalAvatar3D';
+import { GlobalAvatarLights } from './GlobalAvatarLights';
+
+export const GlobalAvatarWorld: React.FC = () => {
+  const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [dragRotationY, setDragRotationY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const dragStartX = useRef(0);
+  const startRotation = useRef(0);
+
+  // Detect mobile device
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile, { passive: true });
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Global Page Scroll Tracker (0.0 to 1.0)
+  useEffect(() => {
+    const handleScroll = () => {
+      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (totalScroll > 0) {
+        setScrollProgress(window.scrollY / totalScroll);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Global Mouse Coordinate Tracker (Fine pointer devices only)
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      const x = (e.clientX / window.innerWidth) * 2 - 1;
+      const y = (e.clientY / window.innerHeight) * 2 - 1;
+      setMouse({ x, y });
+    };
+
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
+  // Smooth Spring Return on Drag Release
+  useEffect(() => {
+    if (!isDragging && dragRotationY !== 0) {
+      let animId: number;
+      const springBack = () => {
+        setDragRotationY((prev) => {
+          const next = prev * 0.88;
+          if (Math.abs(next) < 0.002) return 0;
+          animId = requestAnimationFrame(springBack);
+          return next;
+        });
+      };
+      animId = requestAnimationFrame(springBack);
+      return () => cancelAnimationFrame(animId);
+    }
+  }, [isDragging]);
+
+  // Mouse Drag Handlers
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    dragStartX.current = e.clientX;
+    startRotation.current = dragRotationY;
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    const deltaX = (e.clientX - dragStartX.current) * 0.008;
+    const newRot = Math.max(-0.85, Math.min(0.85, startRotation.current + deltaX));
+    setDragRotationY(newRot);
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  // Touch Drag Handlers (Mobile & Tablet)
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 1) {
+      setIsDragging(true);
+      dragStartX.current = e.touches[0].clientX;
+      startRotation.current = dragRotationY;
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging || e.touches.length !== 1) return;
+    const deltaX = (e.touches[0].clientX - dragStartX.current) * 0.008;
+    const newRot = Math.max(-0.85, Math.min(0.85, startRotation.current + deltaX));
+    setDragRotationY(newRot);
+  };
+
+  const handleTouchEnd = () => {
+    setIsDragging(false);
+  };
+
+  return (
+    <div
+      aria-hidden="true"
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      className="fixed inset-0 w-full h-full pointer-events-none z-10 overflow-hidden"
+    >
+      <Canvas
+        camera={{ position: [0.0, 0.0, isMobile ? 5.2 : 4.2], fov: isMobile ? 50 : 46 }}
+        dpr={isMobile ? [1, 1.25] : [1, 1.5]}
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance',
+        }}
+        className="w-full h-full"
+      >
+        {/* Continuous Multi-Section Camera Controller */}
+        <GlobalAvatarCamera scrollProgress={scrollProgress} mouse={mouse} />
+
+        {/* Studio Lighting & Ambient Dust */}
+        <GlobalAvatarLights mouse={mouse} scrollProgress={scrollProgress} />
+
+        <React.Suspense fallback={null}>
+          {/* Single Persistent 3D Avatar Character */}
+          <GlobalAvatar3D
+            mouse={mouse}
+            scrollProgress={scrollProgress}
+            dragRotationY={dragRotationY}
+          />
+        </React.Suspense>
+      </Canvas>
+    </div>
+  );
+};
