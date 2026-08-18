@@ -130,9 +130,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           </div>
 
           {/* Right Column: Asymmetric Visual Composition (7 cols) */}
-          <div className="lg:col-span-7 grid grid-cols-12 gap-2.5 sm:gap-4 h-[220px] sm:h-[300px] md:h-[380px]">
-            {/* Small top/bottom images */}
-            <div className="col-span-5 h-full flex flex-col gap-2.5 sm:gap-4">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-4 h-[200px] sm:h-[300px] md:h-[380px]">
+            {/* Small top/bottom images (Hidden on mobile < 640px to showcase main hero artwork clearly) */}
+            <div className="hidden sm:flex col-span-5 h-full flex-col gap-2.5 sm:gap-4">
               <div className="h-1/2 rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 relative">
                 <img
                   src={project.images.gallery[0] || project.images.hero}
@@ -152,7 +152,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             </div>
 
             {/* Large main hero image */}
-            <div className="col-span-7 h-full rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 relative shadow-md">
+            <div className="col-span-1 sm:col-span-7 h-full rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 relative shadow-md">
               <img
                 src={project.images.hero}
                 alt={`${project.title} main showcase`}

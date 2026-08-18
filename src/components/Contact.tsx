@@ -267,7 +267,7 @@ export const Contact: React.FC = () => {
                         value={formState.name}
                         onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                         placeholder="Alex Morgan"
-                        className="w-full px-4 py-3 sm:py-3.5 rounded-xl bg-white/5 dark:bg-white/5 light:bg-slate-50 border border-white/10 dark:border-white/10 light:border-slate-300 text-white dark:text-white light:text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#B600A8] focus:ring-1 focus:ring-[#B600A8] transition-colors text-sm"
+                        className="w-full px-4 py-3 sm:py-3.5 rounded-xl bg-white/5 dark:bg-white/5 light:bg-slate-50 border border-white/10 dark:border-white/10 light:border-slate-300 text-white dark:text-white light:text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#B600A8] focus:ring-1 focus:ring-[#B600A8] transition-colors text-base sm:text-sm"
                       />
                     </div>
 
@@ -281,7 +281,7 @@ export const Contact: React.FC = () => {
                         value={formState.email}
                         onChange={(e) => setFormState({ ...formState, email: e.target.value })}
                         placeholder="alex@example.com"
-                        className="w-full px-4 py-3 sm:py-3.5 rounded-xl bg-white/5 dark:bg-white/5 light:bg-slate-50 border border-white/10 dark:border-white/10 light:border-slate-300 text-white dark:text-white light:text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#B600A8] focus:ring-1 focus:ring-[#B600A8] transition-colors text-sm"
+                        className="w-full px-4 py-3 sm:py-3.5 rounded-xl bg-white/5 dark:bg-white/5 light:bg-slate-50 border border-white/10 dark:border-white/10 light:border-slate-300 text-white dark:text-white light:text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#B600A8] focus:ring-1 focus:ring-[#B600A8] transition-colors text-base sm:text-sm"
                       />
                     </div>
                   </div>
@@ -296,7 +296,7 @@ export const Contact: React.FC = () => {
                       value={formState.message}
                       onChange={(e) => setFormState({ ...formState, message: e.target.value })}
                       placeholder="Tell me about your project, timeline, and goals..."
-                      className="w-full px-4 py-3 sm:py-3.5 rounded-xl bg-white/5 dark:bg-white/5 light:bg-slate-50 border border-white/10 dark:border-white/10 light:border-slate-300 text-white dark:text-white light:text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#B600A8] focus:ring-1 focus:ring-[#B600A8] transition-colors text-sm resize-none"
+                      className="w-full px-4 py-3 sm:py-3.5 rounded-xl bg-white/5 dark:bg-white/5 light:bg-slate-50 border border-white/10 dark:border-white/10 light:border-slate-300 text-white dark:text-white light:text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#B600A8] focus:ring-1 focus:ring-[#B600A8] transition-colors text-base sm:text-sm resize-none"
                     />
                   </div>
 
