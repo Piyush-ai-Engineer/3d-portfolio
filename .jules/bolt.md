@@ -1,0 +1,3 @@
+## 2024-05-25 - React State vs React Three Fiber useFrame
+**Learning:** High-frequency events (like `mousemove` and `scroll`) updating React state (`useState`) will trigger React's commit phase and re-render the entire component tree, which is extremely expensive when wrapping a 3D Canvas. When values are only used inside a `@react-three/fiber` `useFrame` loop, they do not need to trigger React re-renders.
+**Action:** Use `useRef` for high-frequency values (mouse position, scroll progress, scroll offsets) that are only consumed inside `useFrame`. Mutate the `.current` property in event listeners, and read the `.current` property directly in the `useFrame` loop.
