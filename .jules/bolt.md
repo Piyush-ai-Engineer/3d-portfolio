@@ -1,0 +1,3 @@
+## 2026-08-22 - Ref-based state for Three.js continuous events
+**Learning:** Attaching continuous event listeners (like `mousemove`, `scroll`) in React components that wrap `<Canvas>` using `useState` forces React to completely re-render the heavy Canvas on every frame/mouse move.
+**Action:** Lift high-frequency state into `useRef` directly inside the wrapper components. Pass these MutableRefObjects to children inside the Three.js canvas. Then read `ref.current` inside `useFrame` (which runs outside React's render phase) to get real-time values without triggering constant DOM/React re-renders.

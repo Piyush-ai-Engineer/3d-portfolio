@@ -5,8 +5,11 @@ import { GlobalAvatar3D } from './GlobalAvatar3D';
 import { GlobalAvatarLights } from './GlobalAvatarLights';
 
 export const GlobalAvatarWorld: React.FC = () => {
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
-  const [scrollProgress, setScrollProgress] = useState(0);
+  // ⚡ Bolt Optimization: Use refs for frequent updates to avoid massive re-renders
+  // These are read within useFrame loops which run independently of React's render cycle
+  const mouse = useRef({ x: 0, y: 0 });
+  const scrollProgress = useRef(0);
+
   const [dragRotationY, setDragRotationY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -28,7 +31,7 @@ export const GlobalAvatarWorld: React.FC = () => {
     const handleScroll = () => {
       const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
       if (totalScroll > 0) {
-        setScrollProgress(window.scrollY / totalScroll);
+        scrollProgress.current = window.scrollY / totalScroll;
       }
     };
 
@@ -42,7 +45,7 @@ export const GlobalAvatarWorld: React.FC = () => {
     const handleMouseMove = (e: MouseEvent) => {
       const x = (e.clientX / window.innerWidth) * 2 - 1;
       const y = (e.clientY / window.innerHeight) * 2 - 1;
-      setMouse({ x, y });
+      mouse.current = { x, y };
     };
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
