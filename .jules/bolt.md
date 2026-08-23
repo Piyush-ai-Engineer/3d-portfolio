@@ -1,0 +1,3 @@
+## 2024-08-23 - [React Three Fiber High-Frequency Re-renders]
+**Learning:** High-frequency events (like scroll or mousemove) used to drive continuous 3D scene updates will cause excessive React reconciliation overhead when stored via `useState`, severely degrading performance. In this codebase, the continuous multi-section global avatar layout heavily relied on React state to pipe coordinates.
+**Action:** Use `useRef` to store rapidly changing spatial data. Pass the mutable ref objects directly to child 3D components, and read `.current` exclusively within the internal `useFrame` callback of those components. This detaches the 60FPS loop completely from the React render cycle, preserving buttery smooth animations without triggering arbitrary reconciliations.
