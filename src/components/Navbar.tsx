@@ -10,25 +10,59 @@ export const Navbar: React.FC = () => {
   const [activeSection, setActiveSection] = useState('home');
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30);
+    let scrollTimeout: number | null = null;
 
-      // Detect active section based on scroll offset
-      const sections = ['home', 'about', 'expertise', 'work', 'contact'];
-      const scrollPos = window.scrollY + 250;
+    // Cache section elements and their offsets to avoid synchronous DOM layout thrashing
+    const sections = ['home', 'about', 'expertise', 'work', 'contact'];
+    let cachedOffsets: { id: string; top: number }[] = [];
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(sections[i]);
-          break;
+    const updateOffsets = () => {
+      cachedOffsets = sections.reduce((acc, id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          acc.push({ id, top: el.offsetTop });
         }
-      }
+        return acc;
+      }, [] as { id: string; top: number }[]);
     };
 
+    const handleScroll = () => {
+      if (scrollTimeout !== null) return;
+
+      scrollTimeout = window.requestAnimationFrame(() => {
+        setIsScrolled(window.scrollY > 30);
+
+        const scrollPos = window.scrollY + 250;
+
+        for (let i = cachedOffsets.length - 1; i >= 0; i--) {
+          if (cachedOffsets[i].top <= scrollPos) {
+            setActiveSection(cachedOffsets[i].id);
+            break;
+          }
+        }
+        scrollTimeout = null;
+      });
+    };
+
+    // Initial calculations
+    updateOffsets();
+
+    // Using IntersectionObserver is another option, but to keep the exact logic for activation based on offset,
+    // caching and recalculating on resize is straightforward and much faster.
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', updateOffsets, { passive: true });
+
+    // Initial call
+    setIsScrolled(window.scrollY > 30);
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', updateOffsets);
+      if (scrollTimeout !== null) {
+        window.cancelAnimationFrame(scrollTimeout);
+      }
+    };
   }, []);
 
   const navLinks = [
