@@ -1,0 +1,3 @@
+## 2024-05-20 - [Performance Optimization] High-Frequency Event Handling in React Three Fiber
+**Learning:** Using `useState` to track high-frequency events (like `scroll`, `mousemove`, or `touchmove`) for 3D objects in `@react-three/fiber` causes excessive React re-renders, potentially impacting performance (as seen in `GlobalAvatarWorld.tsx`). The `useFrame` hook provides a more efficient render loop for animations.
+**Action:** Always use mutable refs (`useRef`) to track high-frequency event state (such as mouse coordinates or scroll progress). Pass these refs down to child components, and read their values directly inside the `useFrame` loop to interpolate values without triggering continuous React component re-renders.

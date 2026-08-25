@@ -6,8 +6,8 @@ import { useTheme } from '../../context/ThemeContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface GlobalAvatarLightsProps {
-  mouse: { x: number; y: number };
-  scrollProgress: number;
+  mouse: React.MutableRefObject<{ x: number; y: number }>;
+  scrollProgress: React.MutableRefObject<number>;
 }
 
 export const GlobalAvatarLights: React.FC<GlobalAvatarLightsProps> = ({
@@ -27,12 +27,12 @@ export const GlobalAvatarLights: React.FC<GlobalAvatarLightsProps> = ({
     if (keyLightRef.current && !reducedMotion) {
       keyLightRef.current.position.x = THREE.MathUtils.lerp(
         keyLightRef.current.position.x,
-        2.5 + mouse.x * 1.5,
+        2.5 + mouse.current.x * 1.5,
         0.05
       );
       keyLightRef.current.position.y = THREE.MathUtils.lerp(
         keyLightRef.current.position.y,
-        3.5 - mouse.y * 1.0,
+        3.5 - mouse.current.y * 1.0,
         0.05
       );
     }
@@ -40,12 +40,12 @@ export const GlobalAvatarLights: React.FC<GlobalAvatarLightsProps> = ({
     if (particleGroupRef.current && !reducedMotion) {
       particleGroupRef.current.position.x = THREE.MathUtils.lerp(
         particleGroupRef.current.position.x,
-        mouse.x * 0.15,
+        mouse.current.x * 0.15,
         0.04
       );
       particleGroupRef.current.position.y = THREE.MathUtils.lerp(
         particleGroupRef.current.position.y,
-        -mouse.y * 0.1 - scrollProgress * 0.6,
+        -mouse.current.y * 0.1 - scrollProgress.current * 0.6,
         0.04
       );
       particleGroupRef.current.rotation.y = time * 0.02;
