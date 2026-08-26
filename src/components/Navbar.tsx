@@ -10,25 +10,54 @@ export const Navbar: React.FC = () => {
   const [activeSection, setActiveSection] = useState('home');
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30);
+    let animationFrameId: number;
+    let sectionOffsets: { id: string; top: number }[] = [];
 
-      // Detect active section based on scroll offset
+    // ⚡ Bolt: Cache section offsets to prevent synchronous layout thrashing (reading offsetTop) in scroll event
+    const updateSectionOffsets = () => {
       const sections = ['home', 'about', 'expertise', 'work', 'contact'];
-      const scrollPos = window.scrollY + 250;
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(sections[i]);
-          break;
-        }
-      }
+      sectionOffsets = sections.map((id) => {
+        const el = document.getElementById(id);
+        return { id, top: el ? el.offsetTop : 0 };
+      });
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    const handleScroll = () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+
+      // ⚡ Bolt: Use requestAnimationFrame to throttle state updates on high-frequency scroll events
+      animationFrameId = requestAnimationFrame(() => {
+        setIsScrolled(window.scrollY > 30);
+
+        const scrollPos = window.scrollY + 250;
+
+        for (let i = sectionOffsets.length - 1; i >= 0; i--) {
+          if (sectionOffsets[i].top <= scrollPos) {
+            setActiveSection(sectionOffsets[i].id);
+            break;
+          }
+        }
+      });
+    };
+
+    // Initial calculations
+    updateSectionOffsets();
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', updateSectionOffsets, { passive: true });
+
+    // Fallback: update offsets after load (in case of delayed image loading)
+    window.addEventListener('load', updateSectionOffsets);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', updateSectionOffsets);
+      window.removeEventListener('load', updateSectionOffsets);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    };
   }, []);
 
   const navLinks = [

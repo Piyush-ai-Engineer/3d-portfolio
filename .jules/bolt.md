@@ -1,0 +1,3 @@
+## 2024-08-26 - Avoiding Synchronous Layout Thrashing in React Scroll Events
+**Learning:** Calling `element.offsetTop` (or similar layout properties) synchronously inside high-frequency event listeners like `scroll` causes expensive layout recalculations (thrashing). In React, combined with state updates, this can severely impact framerate and battery life on scroll.
+**Action:** When determining scroll position relative to elements, cache the offset layout values on component mount and `resize` events. Read from the cached array inside the `scroll` handler, and throttle state updates using `requestAnimationFrame`.
