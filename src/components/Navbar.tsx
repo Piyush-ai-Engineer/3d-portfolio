@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { Magnetic } from './Magnetic';
@@ -9,26 +9,63 @@ export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
 
+  const sectionOffsets = useRef<{ id: string; offset: number }[]>([]);
+
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30);
-
-      // Detect active section based on scroll offset
+    // ⚡ Bolt: Cache section offsets to prevent synchronous DOM layout calculations
+    // (like reading `offsetTop`) inside the high-frequency scroll event listener.
+    const calculateOffsets = () => {
       const sections = ['home', 'about', 'expertise', 'work', 'contact'];
-      const scrollPos = window.scrollY + 250;
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(sections[i]);
-          break;
+      const offsets: { id: string; offset: number }[] = [];
+      sections.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          offsets.push({ id, offset: el.offsetTop });
         }
+      });
+      sectionOffsets.current = offsets;
+    };
+
+    // Calculate immediately and on layout changes
+    calculateOffsets();
+    window.addEventListener('resize', calculateOffsets, { passive: true });
+
+    // Also use ResizeObserver to catch any DOM size changes after initial render
+    const resizeObserver = new ResizeObserver(() => {
+      calculateOffsets();
+    });
+    if (document.body) {
+      resizeObserver.observe(document.body);
+    }
+
+    let ticking = false;
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setIsScrolled(window.scrollY > 30);
+
+          // Detect active section based on cached scroll offset
+          const scrollPos = window.scrollY + 250;
+          for (let i = sectionOffsets.current.length - 1; i >= 0; i--) {
+            if (sectionOffsets.current[i].offset <= scrollPos) {
+              setActiveSection(sectionOffsets.current[i].id);
+              break;
+            }
+          }
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    return () => {
+      window.removeEventListener('resize', calculateOffsets);
+      window.removeEventListener('scroll', handleScroll);
+      resizeObserver.disconnect();
+    };
   }, []);
 
   const navLinks = [
