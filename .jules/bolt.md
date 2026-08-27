@@ -1,0 +1,3 @@
+## 2024-05-24 - Layout Thrashing in Scroll Listeners
+**Learning:** Found a critical performance bottleneck where the `scroll` event listener in `Navbar.tsx` was synchronously reading `offsetTop` from DOM elements to detect the active section. This triggers a synchronous layout calculation (layout thrashing) on every scroll frame, degrading scroll performance.
+**Action:** Always cache dimensions like `offsetTop` using `useRef` during component initialization and `resize` events. Read from this cache during high-frequency events like `scroll`, and throttle state updates using `requestAnimationFrame`.
