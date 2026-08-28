@@ -5,10 +5,10 @@ import { GlobalAvatar3D } from './GlobalAvatar3D';
 import { GlobalAvatarLights } from './GlobalAvatarLights';
 
 export const GlobalAvatarWorld: React.FC = () => {
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [dragRotationY, setDragRotationY] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
+  const mouse = useRef({ x: 0, y: 0 });
+  const scrollProgress = useRef(0);
+  const dragRotationY = useRef(0);
+  const isDragging = useRef(false);
   const [isMobile, setIsMobile] = useState(false);
   const dragStartX = useRef(0);
   const startRotation = useRef(0);
@@ -28,7 +28,7 @@ export const GlobalAvatarWorld: React.FC = () => {
     const handleScroll = () => {
       const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
       if (totalScroll > 0) {
-        setScrollProgress(window.scrollY / totalScroll);
+        scrollProgress.current = window.scrollY / totalScroll;
       }
     };
 
@@ -42,7 +42,7 @@ export const GlobalAvatarWorld: React.FC = () => {
     const handleMouseMove = (e: MouseEvent) => {
       const x = (e.clientX / window.innerWidth) * 2 - 1;
       const y = (e.clientY / window.innerHeight) * 2 - 1;
-      setMouse({ x, y });
+      mouse.current = { x, y };
     };
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
@@ -51,68 +51,84 @@ export const GlobalAvatarWorld: React.FC = () => {
 
   // Smooth Spring Return on Drag Release
   useEffect(() => {
-    if (!isDragging && dragRotationY !== 0) {
-      let animId: number;
-      const springBack = () => {
-        setDragRotationY((prev) => {
-          const next = prev * 0.88;
-          if (Math.abs(next) < 0.002) return 0;
-          animId = requestAnimationFrame(springBack);
-          return next;
-        });
-      };
-      animId = requestAnimationFrame(springBack);
-      return () => cancelAnimationFrame(animId);
-    }
-  }, [isDragging]);
+    let animId: number;
+    const loop = () => {
+      if (!isDragging.current && dragRotationY.current !== 0) {
+        const next = dragRotationY.current * 0.88;
+        if (Math.abs(next) < 0.002) {
+          dragRotationY.current = 0;
+        } else {
+          dragRotationY.current = next;
+          animId = requestAnimationFrame(loop);
+        }
+      }
+    };
+
+    // We start the loop whenever the pointer is released
+    // If it's not dragging and there's rotation to settle, it will animate.
+    const startLoop = () => {
+      if (!isDragging.current && dragRotationY.current !== 0) {
+        animId = requestAnimationFrame(loop);
+      }
+    };
+
+    window.addEventListener('mouseup', startLoop);
+    window.addEventListener('touchend', startLoop);
+
+    return () => {
+      window.removeEventListener('mouseup', startLoop);
+      window.removeEventListener('touchend', startLoop);
+      cancelAnimationFrame(animId);
+    };
+  }, []);
 
   // Mouse Drag Handlers
   const handleMouseDown = (e: React.MouseEvent) => {
-    setIsDragging(true);
+    isDragging.current = true;
     dragStartX.current = e.clientX;
-    startRotation.current = dragRotationY;
+    startRotation.current = dragRotationY.current;
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return;
+  const handleMouseMoveEvent = (e: React.MouseEvent) => {
+    if (!isDragging.current) return;
     const deltaX = (e.clientX - dragStartX.current) * 0.008;
     const newRot = Math.max(-0.85, Math.min(0.85, startRotation.current + deltaX));
-    setDragRotationY(newRot);
+    dragRotationY.current = newRot;
   };
 
   const handleMouseUp = () => {
-    setIsDragging(false);
+    isDragging.current = false;
   };
 
   // Touch Drag Handlers (Mobile & Tablet)
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length === 1) {
-      setIsDragging(true);
+      isDragging.current = true;
       dragStartX.current = e.touches[0].clientX;
-      startRotation.current = dragRotationY;
+      startRotation.current = dragRotationY.current;
     }
   };
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isDragging || e.touches.length !== 1) return;
+  const handleTouchMoveEvent = (e: React.TouchEvent) => {
+    if (!isDragging.current || e.touches.length !== 1) return;
     const deltaX = (e.touches[0].clientX - dragStartX.current) * 0.008;
     const newRot = Math.max(-0.85, Math.min(0.85, startRotation.current + deltaX));
-    setDragRotationY(newRot);
+    dragRotationY.current = newRot;
   };
 
   const handleTouchEnd = () => {
-    setIsDragging(false);
+    isDragging.current = false;
   };
 
   return (
     <div
       aria-hidden="true"
       onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
+      onMouseMove={handleMouseMoveEvent}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
       onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
+      onTouchMove={handleTouchMoveEvent}
       onTouchEnd={handleTouchEnd}
       className="fixed inset-0 w-full h-full pointer-events-none z-10 overflow-hidden"
     >
