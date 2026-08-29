@@ -1,0 +1,1 @@
+## 2026-08-29 - Cached offsetTop DOM layout thrashing\n**Learning:** High-frequency event listeners like scroll that read `offsetTop` natively trigger synchronous layout recalcs (layout thrashing).\n**Action:** Use `useRef` to cache measurements on mount/resize and throttle the scroll read with `requestAnimationFrame`.
