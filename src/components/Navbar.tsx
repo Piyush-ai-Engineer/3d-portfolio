@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { Magnetic } from './Magnetic';
@@ -9,26 +9,63 @@ export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
 
+  // ⚡ Bolt: Cache DOM offset measurements to prevent synchronous layout thrashing on scroll
+  const cachedOffsets = useRef<{ id: string; offsetTop: number }[]>([]);
+  const ticking = useRef(false);
+
   useEffect(() => {
+    const sections = ['home', 'about', 'expertise', 'work', 'contact'];
+
+    const updateOffsets = () => {
+      cachedOffsets.current = sections.map((id) => {
+        const el = document.getElementById(id);
+        return {
+          id,
+          offsetTop: el ? el.offsetTop : 0,
+        };
+      });
+    };
+
+    // Calculate initial offsets and update on resize
+    updateOffsets();
+    window.addEventListener('resize', updateOffsets, { passive: true });
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30);
+      if (!ticking.current) {
+        window.requestAnimationFrame(() => {
+          setIsScrolled(window.scrollY > 30);
 
-      // Detect active section based on scroll offset
-      const sections = ['home', 'about', 'expertise', 'work', 'contact'];
-      const scrollPos = window.scrollY + 250;
+          // Detect active section based on cached scroll offsets
+          const scrollPos = window.scrollY + 250;
+          let currentSection = 'home';
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(sections[i]);
-          break;
-        }
+          for (let i = cachedOffsets.current.length - 1; i >= 0; i--) {
+            const section = cachedOffsets.current[i];
+            if (section.offsetTop <= scrollPos) {
+              currentSection = section.id;
+              break;
+            }
+          }
+
+          setActiveSection(currentSection);
+          ticking.current = false;
+        });
+        ticking.current = true;
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    // Defer initial scroll measurement to allow DOM layout to settle
+    window.requestAnimationFrame(() => {
+      updateOffsets();
+      handleScroll();
+    });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', updateOffsets);
+    };
   }, []);
 
   const navLinks = [
