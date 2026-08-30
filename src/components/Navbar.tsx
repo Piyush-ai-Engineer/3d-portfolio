@@ -10,25 +10,52 @@ export const Navbar: React.FC = () => {
   const [activeSection, setActiveSection] = useState('home');
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30);
+    let ticking = false;
+    let sectionOffsets: { id: string; top: number }[] = [];
 
-      // Detect active section based on scroll offset
+    // Cache section offsets to avoid synchronous layout calculations (offsetTop)
+    // inside the high-frequency scroll event listener.
+    const updateSectionOffsets = () => {
       const sections = ['home', 'about', 'expertise', 'work', 'contact'];
-      const scrollPos = window.scrollY + 250;
+      sectionOffsets = sections
+        .map(id => {
+          const el = document.getElementById(id);
+          return { id, top: el ? el.offsetTop : 0 };
+        })
+        .filter(section => section.top > 0 || section.id === 'home');
+    };
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(sections[i]);
-          break;
-        }
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setIsScrolled(window.scrollY > 30);
+
+          // Detect active section based on cached scroll offset
+          const scrollPos = window.scrollY + 250;
+
+          for (let i = sectionOffsets.length - 1; i >= 0; i--) {
+            if (sectionOffsets[i].top <= scrollPos) {
+              setActiveSection(sectionOffsets[i].id);
+              break;
+            }
+          }
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    // Initial calculations
+    updateSectionOffsets();
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', updateSectionOffsets, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', updateSectionOffsets);
+    };
   }, []);
 
   const navLinks = [

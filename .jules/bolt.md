@@ -1,0 +1,3 @@
+## 2024-08-30 - [Performance Optimization] Caching offsetTop in high-frequency scroll listeners
+**Learning:** Calling `offsetTop` synchronously inside a `scroll` event listener causes continuous DOM layout thrashing and forces layout recalculations, which can significantly degrade performance and frame rates in complex UIs.
+**Action:** Instead, cache `offsetTop` or similar layout metrics during component mount and on `resize` events. Always wrap high-frequency DOM reads/writes in event listeners (like `scroll` or `mousemove`) using `requestAnimationFrame` to throttle updates and sync with the display refresh rate.
