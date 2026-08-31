@@ -7,9 +7,9 @@ import darkFullBodyUrl from '../../assets/piyush-fullbody-dark.jpg';
 import lightFullBodyUrl from '../../assets/piyush-fullbody-light.jpg';
 
 interface GlobalAvatar3DProps {
-  mouse: { x: number; y: number };
-  scrollProgress: number; // 0.0 to 1.0
-  dragRotationY: number;
+  mouse: React.MutableRefObject<{ x: number; y: number }>;
+  scrollProgress: React.MutableRefObject<number>;
+  dragRotationY: React.MutableRefObject<number>;
 }
 
 const AvatarShader = {
@@ -153,7 +153,7 @@ export const GlobalAvatar3D: React.FC<GlobalAvatar3DProps> = ({
     shaderMatRef.current.uniforms.uTime.value = time;
     shaderMatRef.current.uniforms.uTexture.value = isDark ? darkTexture : lightTexture;
     shaderMatRef.current.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;
-    shaderMatRef.current.uniforms.uMouse.value.set(mouse.x, mouse.y);
+    shaderMatRef.current.uniforms.uMouse.value.set(mouse.current.x, mouse.current.y);
 
     if (!reducedMotion) {
       // 1. Mouse Head Tracking (Only on desktop/fine pointers, clamped to 5–8 deg)
@@ -161,8 +161,8 @@ export const GlobalAvatar3D: React.FC<GlobalAvatar3DProps> = ({
         const maxHeadYaw = 0.14; // ~8.0 deg
         const maxHeadPitch = 0.09; // ~5.1 deg
 
-        const targetHeadYaw = THREE.MathUtils.clamp(mouse.x * 0.22, -maxHeadYaw, maxHeadYaw);
-        const targetHeadPitch = THREE.MathUtils.clamp(-mouse.y * 0.16, -maxHeadPitch, maxHeadPitch);
+        const targetHeadYaw = THREE.MathUtils.clamp(mouse.current.x * 0.22, -maxHeadYaw, maxHeadYaw);
+        const targetHeadPitch = THREE.MathUtils.clamp(-mouse.current.y * 0.16, -maxHeadPitch, maxHeadPitch);
 
         headRef.current.rotation.y = THREE.MathUtils.lerp(
           headRef.current.rotation.y,
@@ -197,7 +197,7 @@ export const GlobalAvatar3D: React.FC<GlobalAvatar3DProps> = ({
       const swayRotZ = Math.sin(time * 0.7) * (isMobile ? 0.005 : 0.01);
 
       // 3. Responsive Multi-Section Scroll Choreography
-      const p = THREE.MathUtils.clamp(scrollProgress, 0, 1);
+      const p = THREE.MathUtils.clamp(scrollProgress.current, 0, 1);
       let targetPosX = 0.85;
       let targetPosY = -0.15;
       let targetPosZ = 0.0;
@@ -343,7 +343,7 @@ export const GlobalAvatar3D: React.FC<GlobalAvatar3DProps> = ({
 
       rootRef.current.rotation.y = THREE.MathUtils.lerp(
         rootRef.current.rotation.y,
-        targetRotY + dragRotationY,
+        targetRotY + dragRotationY.current,
         0.07
       );
       rootRef.current.rotation.z = THREE.MathUtils.lerp(
