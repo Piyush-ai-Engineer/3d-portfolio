@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface GlobalAvatarCameraProps {
-  scrollProgress: number; // 0.0 to 1.0
-  mouse: { x: number; y: number };
+  scrollProgress: React.MutableRefObject<number>; // 0.0 to 1.0
+  mouse: React.MutableRefObject<{ x: number; y: number }>;
 }
 
 export const GlobalAvatarCamera: React.FC<GlobalAvatarCameraProps> = ({
@@ -27,7 +27,7 @@ export const GlobalAvatarCamera: React.FC<GlobalAvatarCameraProps> = ({
       return;
     }
 
-    const p = THREE.MathUtils.clamp(scrollProgress, 0, 1);
+    const p = THREE.MathUtils.clamp(scrollProgress.current, 0, 1);
 
     // Responsive Camera Baseline
     const baseZ = isMobile ? 5.2 : isTablet ? 4.5 : 4.2;
@@ -110,8 +110,8 @@ export const GlobalAvatarCamera: React.FC<GlobalAvatarCameraProps> = ({
 
     // Micro-parallax from mouse cursor (Only on desktop/fine pointers)
     if (!isMobile) {
-      const mouseParallaxX = mouse.x * 0.10;
-      const mouseParallaxY = -mouse.y * 0.07;
+      const mouseParallaxX = mouse.current.x * 0.10;
+      const mouseParallaxY = -mouse.current.y * 0.07;
       targetX += mouseParallaxX;
       targetY += mouseParallaxY;
     }

@@ -1,0 +1,3 @@
+## 2025-03-09 - Avoid useState for React Three Fiber High-Frequency Tracking
+**Learning:** Using React's `useState` for high-frequency events (like scroll progress, mouse positions, or drag rotations) in components that wrap or control React Three Fiber `<Canvas>` elements causes excessive React re-renders. The R3F tree and standard React component tree become bottlenecked by layout thrashing and pure JS execution overhead as they attempt to reconcile DOM/virtual-DOM on every frame.
+**Action:** Always use `useRef` to store mutable high-frequency data for React Three Fiber components. Pass these ref objects as props to the children components, and read `.current` exclusively within the R3F `useFrame` hook to bypass the standard React reconciliation loop.
